@@ -4,6 +4,8 @@ A self-hosted dashboard for a fleet of self-hosted GitHub Actions runners. It ke
 runs, jobs and steps, and shows where CI time goes: queueing versus execution, slow steps, retry waste and per-runner
 utilization. Runner hosts can optionally be sampled over SSH for container and host health.
 
+**Status:** built for and used on one repository's runner fleet; unauthenticated by design, so run it on a trusted network. Node, Express, SQLite (`node:sqlite`) and a React UI; 39 tests.
+
 - **History is a fact table.** Runs, jobs and steps are upserted into SQLite by GitHub id. Each poll lists runs created
   since the stored cursor minus a one-hour overlap, re-fetches runs that were still pending when last seen, and fetches
   jobs once per completed attempt (in-progress runs are refreshed on every poll). The 1000-results-per-query GitHub cap
