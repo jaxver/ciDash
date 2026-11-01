@@ -1,0 +1,16 @@
+{
+  "hosts": [
+    { "name": "docker-1", "kind": "docker", "ssh": "docker-1" },
+    { "name": "docker-2", "kind": "docker", "ssh": "docker-2" },
+    { "name": "windows-1", "kind": "windows", "ssh": "windows-1" },
+    { "name": "windows-2", "kind": "windows", "ssh": "windows-2" }
+  ],
+  "runner_map": {
+    "runner-1": { "host": "docker-1", "target": "ci-runner-1" },
+    "runner-2": { "host": "docker-1", "target": "ci-runner-2" },
+    "runner-3": { "host": "docker-2", "target": "ci-runner-3" },
+    "runner-4": { "host": "docker-2", "target": "ci-runner-4" },
+    "windows-runner-1": { "host": "windows-1", "target": "host" },
+    "windows-runner-2": { "host": "windows-2", "target": "host" }
+  }
+}

@@ -1,0 +1,18 @@
+services:
+  cidash:
+    build: .
+    image: cidash:local
+    container_name: cidash
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    env_file:
+      - .env
+    environment:
+      DB_PATH: /app/data/cidash.db
+      HOSTS_FILE: /app/config/hosts.json
+      SSH_CONFIG: /home/node/.ssh/config
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
+      - ./deploy/ssh:/ssh-src:ro

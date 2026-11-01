@@ -1,0 +1,22 @@
+# Copy to deploy/ssh/config (gitignored) and replace the placeholder HostName and User values.
+# Each Host alias must match an "ssh" field in config/hosts.json.
+Host docker-1
+    HostName 192.0.2.11
+    User ci
+Host docker-2
+    HostName 192.0.2.12
+    User ci
+Host windows-1
+    HostName 192.0.2.21
+    User ci
+Host windows-2
+    HostName 192.0.2.22
+    User ci
+Host *
+    IdentityFile /home/node/.ssh/cidash_ed25519
+    IdentitiesOnly yes
+    BatchMode yes
+    ConnectTimeout 8
+    ServerAliveInterval 15
+    StrictHostKeyChecking accept-new
+    UserKnownHostsFile /app/data/known_hosts
