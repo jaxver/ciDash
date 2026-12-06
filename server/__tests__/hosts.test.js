@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { openDb } from '../db.js';
 import {
   parseBytes, parseDockerOutput, parseWindowsOutput, collectHost, latestSamples, pruneOld,
+  collectErrorSummary, stripEncodedCommand,
   DOCKER_COMMAND, windowsCommand,
 } from '../collectors/hosts.js';
 
@@ -80,4 +81,21 @@ test('latestSamples returns only the newest sample per target; pruneOld drops hi
   assert.ok(latestSamples(db).every((r) => r.ts === '2026-10-20T00:00:00.000Z'));
   pruneOld(db, '2026-10-01T00:00:00.000Z');
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM host_samples WHERE ts < '2026-10-01'").get().n, 0);
+});
+
+test('stripEncodedCommand collapses the base64 payload in ssh errors', () => {
+  const blob = Buffer.from('big script', 'utf16le').toString('base64');
+  const message = `Command failed: ssh -F cfg -o BatchMode=yes host powershell -NoProfile -NonInteractive -EncodedCommand ${blob}`;
+  const stripped = stripEncodedCommand(message);
+  assert.equal(stripped, 'Command failed: ssh -F cfg -o BatchMode=yes host powershell -NoProfile -NonInteractive -EncodedCommand <stripped>');
+  assert.ok(stripped.length < 200, 'no multi-KB blob survives');
+});
+
+test('collectErrorSummary joins failed hosts and clears when all succeed', () => {
+  assert.equal(collectErrorSummary([{ host: 'a', ok: true, error: null }]), null);
+  assert.equal(collectErrorSummary([
+    { host: 'a', ok: true, error: null },
+    { host: 'b', ok: false, error: 'ssh: timed out' },
+    { host: 'c', ok: false, error: 'connection refused' },
+  ]), 'b: ssh: timed out; c: connection refused');
 });

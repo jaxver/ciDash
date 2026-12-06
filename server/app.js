@@ -54,7 +54,11 @@ export function createApp({ db, config = {}, now = () => new Date(), status = ()
       .map((row) => ({ ...row, busy: Boolean(row.busy), labels: JSON.parse(row.labels || '[]') }));
     return {
       github,
-      hosts: latestSamples(db).map((row) => ({ ...row, extra: row.extra ? JSON.parse(row.extra) : null })),
+      hosts: latestSamples(db).map((row) => {
+        const ageMs = now().getTime() - Date.parse(row.ts);
+        const stale = ageMs > 3 * (config.hostSampleIntervalS ?? 30) * 1000;
+        return { ...row, extra: row.extra ? JSON.parse(row.extra) : null, stale };
+      }),
       utilization: q.runnerUtilization(db, r),
       queue_by_label: q.queueByLabel(db, r),
       runner_map: hostsConfig.runner_map ?? {},

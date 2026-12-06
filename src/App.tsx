@@ -24,6 +24,7 @@ export default function App() {
             <div>synced {fmtAgo(health.last_sync_at)}</div>
             <div>{health.counts.runs.toLocaleString()} runs · {health.counts.jobs.toLocaleString()} jobs</div>
             {health.sync?.last_error && <div className="bad" title={health.sync.last_error}>sync error</div>}
+            {health.hosts?.last_error && <div className="bad" title={health.hosts.last_error}>host collectors error</div>}
           </div>
         )}
       </nav>

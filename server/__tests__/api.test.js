@@ -61,6 +61,23 @@ test('API serves overview, run list/detail with GitHub links, runners and 404s',
   });
 });
 
+test('/api/runners marks host samples older than 3 collection intervals as stale', async () => {
+  const db = openDb();
+  seed(db);
+  const probe = JSON.stringify({ cpu: 41, memUsed: 8e9, memTotal: 32e9, diskFree: 1e11, diskTotal: 5e11, workers: 1, listeners: 1, workerMem: 2e9, uptimeS: 3600 });
+  await collectHost(db, { name: 'nuc-ci', kind: 'windows', ssh: 'x' }, { exec: async () => probe, ts: '2026-10-20T11:58:00.000Z' }); // 120s before NOW
+  await collectHost(db, { name: 'nuc-ci-2', kind: 'windows', ssh: 'x' }, { exec: async () => probe, ts: '2026-10-20T11:59:50.000Z' }); // 10s before NOW
+  const app = createApp({ db, config: { repo: 'o/r', hostSampleIntervalS: 30 }, now: () => NOW });
+  const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+  try {
+    const res = await fetch(`http://127.0.0.1:${server.address().port}/api/runners`);
+    const hosts = (await res.json()).hosts;
+    const byTs = Object.fromEntries(hosts.map((h) => [h.ts, h]));
+    assert.equal(byTs['2026-10-20T11:59:50.000Z'].stale, false, '10s-old sample is within 3x30s intervals');
+    assert.equal(byTs['2026-10-20T11:58:00.000Z'].stale, true, '120s-old sample is beyond 3x30s intervals');
+  } finally { server.close(); }
+});
+
 test('/metrics exposes runner and host gauges in Prometheus text format', async () => {
   const db = openDb();
   seed(db);

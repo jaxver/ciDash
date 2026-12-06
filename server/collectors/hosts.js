@@ -84,11 +84,15 @@ export function parseWindowsOutput(output) {
       listeners: data.listeners, worker_mem: data.workerMem ?? 0, uptime_s: data.uptimeS }) }];
 }
 
+/** Collapse `-EncodedCommand <base64>` payloads so stored errors stay short. */
+export const stripEncodedCommand = (message) =>
+  String(message).replace(/(-EncodedCommand\s+)[A-Za-z0-9+/=]+/g, '$1<stripped>');
+
 export function sshExec(alias, command, { sshConfig, timeoutMs = 25_000 } = {}) {
   const args = [...(sshConfig ? ['-F', sshConfig] : []), '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8', alias, command];
   return new Promise((resolve, reject) => {
     execFile('ssh', args, { timeout: timeoutMs, maxBuffer: 4 * 1024 * 1024 }, (error, stdout, stderr) => {
-      if (error) reject(new Error(`${error.message.split('\n')[0]} ${String(stderr).trim().slice(0, 160)}`.trim()));
+      if (error) reject(new Error(stripEncodedCommand(`${error.message.split('\n')[0]} ${String(stderr).trim().slice(0, 160)}`.trim())));
       else resolve(stdout);
     });
   });
@@ -117,6 +121,12 @@ export async function collectHost(db, host, { exec, ts = new Date().toISOString(
 
 export async function collectAll(db, hosts, options) {
   return Promise.all(hosts.map((host) => collectHost(db, host, options).then((r) => ({ host: host.name, ...r }))));
+}
+
+/** `collectAll` never throws (failures become unreachable rows), so its result is the only error signal. */
+export function collectErrorSummary(results) {
+  const failed = results.filter((r) => !r.ok);
+  return failed.length ? failed.map((r) => `${r.host}: ${r.error}`).join('; ') : null;
 }
 
 /** Newest sample per (host, target). */

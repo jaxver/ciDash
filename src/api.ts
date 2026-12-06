@@ -34,7 +34,7 @@ export interface Job {
 export interface RunDetail { run: Run & { prs: number[] }; jobs: Job[] }
 export interface HostSample {
   ts: string; host: string; target: string; kind: string; state: string; cpu_pct: number | null; mem_bytes: number | null;
-  mem_limit: number | null; restarts: number | null; pids: number | null; extra: Record<string, any> | null;
+  mem_limit: number | null; restarts: number | null; pids: number | null; extra: Record<string, any> | null; stale?: boolean;
 }
 export interface RunnersPayload {
   github: { name: string; os: string; status: string; busy: boolean; labels: string[]; ts: string }[];
@@ -47,6 +47,7 @@ export interface Health {
   ok: boolean; repo: string; last_sync_at: string | null;
   counts: { runs: number; jobs: number; steps: number; runs_awaiting_jobs: number };
   sync?: { running: boolean; last_error: string | null };
+  hosts?: { last_error: string | null };
 }
 export interface Compare {
   workflow: string; delta_median_s: number | null;

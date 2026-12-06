@@ -3,7 +3,7 @@ import { loadConfig } from './config.js';
 import { openDb, getState } from './db.js';
 import { createGithubClient } from './github/client.js';
 import { createSync } from './github/sync.js';
-import { collectAll, sshExec, pruneOld } from './collectors/hosts.js';
+import { collectAll, collectErrorSummary, sshExec, pruneOld } from './collectors/hosts.js';
 import { createApp } from './app.js';
 
 const config = loadConfig();
@@ -47,7 +47,8 @@ if (config.token) {
 
 if (hosts.length) {
   every(config.hostSampleIntervalS, 'host-collect', async () => {
-    await collectAll(db, hosts, { exec: (alias, command) => sshExec(alias, command, { sshConfig }) });
+    const results = await collectAll(db, hosts, { exec: (alias, command) => sshExec(alias, command, { sshConfig }) });
+    status.hosts.last_error = collectErrorSummary(results);
   }, (error) => { status.hosts.last_error = error?.message ?? null; });
   setInterval(() => pruneOld(db, new Date(Date.now() - 90 * 86_400_000).toISOString()), 6 * 3600_000);
 }

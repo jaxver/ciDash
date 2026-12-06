@@ -38,12 +38,13 @@ export default function Runners() {
                   const u = util.get(name);
                   const link = data.runner_map[name];
                   const down = host && !['running', 'online'].includes(host.state);
+                  const stale = host?.stale === true;
                   return (
                     <tr key={name} style={{ cursor: link ? 'pointer' : undefined }} onClick={() => link && setPick({ ...link, name })}>
                       <td><strong>{name}</strong></td>
                       <td>{gh ? <span className={`chip ${gh.status !== 'online' ? 'off' : gh.busy ? 'busy' : 'on'}`}>{gh.status !== 'online' ? 'offline' : gh.busy ? 'busy' : 'idle'}</span> : <span className="muted">not registered</span>}</td>
                       <td className="wrap">{(gh?.labels ?? []).filter((l) => l !== 'self-hosted').map((l) => <span className="tag" key={l}>{l}</span>)}</td>
-                      <td>{host ? <span className={`chip ${down ? 'off' : 'on'}`}>{host.state}</span> : <span className="muted">no collector</span>}</td>
+                      <td>{host ? <span className={`chip ${down || stale ? 'off' : 'on'}`} title={stale ? 'sample is older than 3 collection intervals' : undefined}>{stale ? `stale (${fmtAgo(host.ts)})` : host.state}</span> : <span className="muted">no collector</span>}</td>
                       <td className="num">{host?.cpu_pct === null || host?.cpu_pct === undefined ? '–' : `${host.cpu_pct.toFixed(0)}%`}</td>
                       <td className="num">{host?.mem_bytes ? `${fmtBytes(host.mem_bytes)}${host.mem_limit ? ` / ${fmtBytes(host.mem_limit)}` : ''}` : '–'}</td>
                       <td className="num">{host?.restarts ?? '–'}</td>
@@ -73,7 +74,7 @@ export default function Runners() {
                     const diskUsed = ex.disk_total ? 1 - ex.disk_free / ex.disk_total : null;
                     return (
                       <div className="tile" key={h.host}>
-                        <div className="head"><span className="name">{h.host}</span><span className={`chip ${h.state === 'online' ? 'on' : 'off'}`}>{h.state}</span></div>
+                        <div className="head"><span className="name">{h.host}</span><span className={`chip ${h.state === 'online' && !h.stale ? 'on' : 'off'}`}>{h.stale ? `stale (${fmtAgo(h.ts)})` : h.state}</span></div>
                         {h.state === 'unreachable' ? <div className="muted">{ex.error}</div> : (
                           <dl className="facts">
                             <dt>CPU</dt><dd>{h.cpu_pct?.toFixed(0)}%</dd>
