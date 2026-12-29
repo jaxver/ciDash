@@ -1,5 +1,9 @@
 # ciDash
 
+[![CI](https://github.com/jaxver/ciDash/actions/workflows/ci.yml/badge.svg)](https://github.com/jaxver/ciDash/actions/workflows/ci.yml)
+
+Part of [agentic-dev-stack](https://github.com/jaxver/agentic-dev-stack).
+
 A self-hosted dashboard for a fleet of self-hosted GitHub Actions runners. It keeps a local SQLite history of workflow
 runs, jobs and steps, and shows where CI time goes: queueing versus execution, slow steps, retry waste and per-runner
 utilization. Runner hosts can optionally be sampled over SSH for container and host health.
@@ -67,6 +71,13 @@ Requires Node 22.13+ (built-in `node:sqlite`).
    the unprivileged `node` user's `~/.ssh` and then drops root. Host keys are trusted on first use and stored in
    `data/known_hosts`.
 4. `docker compose up -d --build`. The dashboard listens on port 8787. The SQLite database is kept in `./data`.
+
+## Related
+
+- [agentic-dev-stack](https://github.com/jaxver/agentic-dev-stack)
+- [gh-batch-merge](https://github.com/jaxver/gh-batch-merge)
+- [orca-factory](https://github.com/jaxver/orca-factory)
+- [orca-chief-of-staff](https://github.com/jaxver/orca-chief-of-staff)
 
 ## License
 

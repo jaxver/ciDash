@@ -5,6 +5,14 @@
   "type": "module",
   "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jaxver/ciDash.git"
+  },
+  "homepage": "https://github.com/jaxver/agentic-dev-stack",
+  "bugs": {
+    "url": "https://github.com/jaxver/ciDash/issues"
+  },
   "engines": {
     "node": ">=22.13"
   },
